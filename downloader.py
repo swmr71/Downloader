@@ -1,12 +1,13 @@
 import yt_dlp
 import csv
 import os
+import imageio_ffmpeg
 
 # --- 設定エリア ---
 CSV_FILE = 'videos.csv'
-# ffmpeg.exeのフルパスをここに書く
-FFMPEG_PATH = r'C:\Users\swmr7\Desktop\Downloader\ffmpeg.exe'
 # ------------------
+
+FFMPEG_PATH = imageio_ffmpeg.get_ffmpeg_exe()
 
 def download_video(url):
     ydl_opts = {
