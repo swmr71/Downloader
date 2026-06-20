@@ -20,15 +20,15 @@ def download_video(url):
             'overwrites': True,
 
             # --- ここが重要！再生互換性を高める魔法の設定 ---
-            'postprocessors': [{
-                'key': 'FFmpegVideoConvertor',
-                'preferedformat': 'mp4',  # mp4に変換
-            }],
+            #'postprocessors': [{
+            #    'key': 'FFmpegVideoConvertor',
+            #    'preferedformat': 'mp4',  # mp4に変換
+            #}],
             # 映像をH.264(libx264)という超標準形式にするための追加引数
-            'postprocessor_args': [
-                '-vcodec', 'libx264',
-                '-acodec', 'aac'
-            ],
+            #'postprocessor_args': [
+            #    '-vcodec', 'libx264',
+            #    '-acodec', 'aac'
+            #],
             # ----------------------------------------------
             'verbose': True,
         }
