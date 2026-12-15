@@ -27,7 +27,7 @@ yt-dlp を最新にしたいときは、新しいタグ (`v1.0.1` など) を pu
 ### リリース手順 (メンテナ向け)
 
 `v1.0.0` のようなタグを push すると GitHub Actions が `.deb` をビルドし、dockapt へ登録して Release に添付します。
-リポジトリの Secrets に `DOCKAPT_URL` と `DOCKAPT_TOKEN` が必要です。
+リポジトリの Secrets に `DOCKAPT_TOKEN` が必要です。
 
 ### ソースから (Windows など)
 
