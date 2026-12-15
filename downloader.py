@@ -1,13 +1,24 @@
 import yt_dlp
 import csv
 import os
-import imageio_ffmpeg
+import shutil
 
 # --- 設定エリア ---
 CSV_FILE = 'videos.csv'
 # ------------------
 
-FFMPEG_PATH = imageio_ffmpeg.get_ffmpeg_exe()
+def find_ffmpeg():
+    """システムの ffmpeg を優先し、無ければ imageio-ffmpeg (Windows等) を使う。"""
+    path = shutil.which('ffmpeg')
+    if path:
+        return path
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError:
+        return ''
+
+FFMPEG_PATH = find_ffmpeg()
 
 def download_video(url):
     ydl_opts = {
@@ -80,10 +91,10 @@ def process_list():
 
 if __name__ == "__main__":
     # ffmpegの存在チェック
-    if not os.path.exists(FFMPEG_PATH):
+    if not FFMPEG_PATH or not os.path.exists(FFMPEG_PATH):
         print("="*50)
-        print(f"致命的エラー: {FFMPEG_PATH} が見つかりません！")
-        print("ffmpeg.exe を Downloader フォルダの中に置いてください。")
+        print("致命的エラー: ffmpeg が見つかりません！")
+        print("Ubuntu: sudo apt install ffmpeg / Windows: pip install imageio-ffmpeg")
         print("="*50)
     else:
         process_list()
