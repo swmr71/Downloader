@@ -29,7 +29,7 @@ install -m 0644 "$ROOT/downloader.py" "$STAGE/usr/lib/$PKG/downloader.py"
 # imageio-ffmpeg は同梱しない (apt の ffmpeg を使う)
 grep -v -i '^imageio-ffmpeg' "$ROOT/requirements.txt" > "$STAGE/requirements.deb.txt"
 "$PY" -m pip install --no-cache-dir --disable-pip-version-check --target "$STAGE/usr/lib/$PKG/site-packages" \
-  -r "$STAGE/requirements.deb.txt"
+  -r "$STAGE/requirements.deb.txt" >&2
 rm -f "$STAGE/requirements.deb.txt"
 find "$STAGE/usr/lib/$PKG/site-packages" -name '__pycache__' -type d -prune -exec rm -rf {} +
 rm -rf "$STAGE/usr/lib/$PKG/site-packages/bin"
