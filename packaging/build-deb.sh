@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # downloader の .deb を作る。使い方: packaging/build-deb.sh <バージョン> (例: 1.0.0 / v1.0.0)
-# 依存の Python パッケージ (yt-dlp 等) を同梱するので、ビルドに使った Python と
-# 同じバージョンの Ubuntu で動かす前提 (Depends に python3 のバージョン範囲を入れる)。
+# 依存の Python パッケージ (yt-dlp) を同梱する。純 Python のみなので Python のバージョンや
+# CPU アーキテクチャには依存しない (quickjs 等の C 拡張は同梱しない)。
 set -euo pipefail
 
 VERSION="${1:?usage: $0 <version>}"
@@ -12,9 +12,7 @@ if ! [[ "$VERSION" =~ ^[0-9][0-9A-Za-z.+~-]*$ ]]; then
 fi
 
 PY="${PYTHON:-/usr/bin/python3}"
-PYVER="$("$PY" -c 'import sys;print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
-PYNEXT="$("$PY" -c 'import sys;print(f"{sys.version_info.major}.{sys.version_info.minor+1}")')"
-ARCH="$(dpkg --print-architecture)"
+ARCH=all
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PKG=downloader
@@ -26,8 +24,8 @@ chmod 0755 "$STAGE"
 install -d "$STAGE/DEBIAN" "$STAGE/usr/lib/$PKG" "$STAGE/usr/bin" "$STAGE/usr/share/doc/$PKG"
 
 install -m 0644 "$ROOT/downloader.py" "$STAGE/usr/lib/$PKG/downloader.py"
-# imageio-ffmpeg は同梱しない (apt の ffmpeg を使う)
-grep -v -i '^imageio-ffmpeg' "$ROOT/requirements.txt" > "$STAGE/requirements.deb.txt"
+# imageio-ffmpeg (apt の ffmpeg を使う) と quickjs (C 拡張・未使用) は同梱しない
+grep -v -i -E '^(imageio-ffmpeg|quickjs)' "$ROOT/requirements.txt" > "$STAGE/requirements.deb.txt"
 "$PY" -m pip install --no-cache-dir --disable-pip-version-check --target "$STAGE/usr/lib/$PKG/site-packages" \
   -r "$STAGE/requirements.deb.txt" >&2
 rm -f "$STAGE/requirements.deb.txt"
@@ -53,7 +51,8 @@ Section: video
 Priority: optional
 Architecture: $ARCH
 Installed-Size: $SIZE
-Depends: python3 (>= $PYVER), python3 (<< $PYNEXT), ffmpeg
+Depends: python3 (>= 3.9), ffmpeg
+Recommends: nodejs
 Maintainer: clusters-prj <noreply@clusters-prj.com>
 Homepage: https://github.com/swmr71/Downloader
 Description: Batch video downloader (yt-dlp)
